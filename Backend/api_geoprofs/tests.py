@@ -3,11 +3,10 @@ from types import SimpleNamespace
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.test import RequestFactory, TestCase
-from rest_framework.decorators import api_view
 
 from api_geoprofs.functions import log, notify
 from api_geoprofs.models import AuditLog, Notification, Permission, Role, UserRole
-from api_geoprofs.permissions import HasRolePermission, role_permission_required
+from api_geoprofs.permissions import HasRolePermission
 from api_geoprofs.serializers import RegisterSerializer
 
 
