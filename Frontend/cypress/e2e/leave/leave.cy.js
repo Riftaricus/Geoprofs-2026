@@ -7,7 +7,7 @@ const klikDag = (dag) => {
   cy.get('button[type="button"]')
     .filter(
       (_, el) =>
-        el.textContent.trim() == String(dag) &&
+        el.textContent.trim() === String(dag) &&
         !el.querySelector("span.text-slate-400"),
     )
     .first()
@@ -22,13 +22,18 @@ const openAanvraag = (isoDatum) => {
 };
 
 const willekeurigeWerkdagen = () => {
+  const laatste = new Date(new Date().getFullYear() + 1, 11, 31);
   let datum;
 
   do {
-    const dagenVooruit = 60 + Cypress._.random(0, 3000);
     datum = new Date();
-    datum.setDate(datum.getDate() + dagenVooruit);
-  } while (datum.getDay() != 1 || datum.getDate() > 26);
+    datum.setDate(datum.getDate() + Cypress._.random(30, 450));
+  } while (
+    datum > laatste ||
+    datum.getDay() < 1 ||
+    datum.getDay() > 4 ||
+    datum.getDate() > 26
+  );
 
   const iso = `${datum.getFullYear()}-${pad(datum.getMonth() + 1)}-${pad(datum.getDate())}`;
 
@@ -52,11 +57,8 @@ describe("verlof aanvragen", () => {
       klikDag(eindDag);
       cy.contains("Gekozen:").should("be.visible");
       cy.get("#leave-comment").type("Ik wil op vakantie!");
-
       cy.contains("Totaal aangevraagd").parent().should("contain", "2 dagen");
-
       cy.get(SUBMIT).click();
-
       cy.wait("@maakVerlof").its("response.statusCode").should("eq", 201);
       cy.contains("Aanvraag ingediend").should("be.visible");
 
@@ -67,6 +69,7 @@ describe("verlof aanvragen", () => {
 
   describe("Verlof aanvragen als je te ver in de toekomst probeert in te vullen", () => {
     it("weigert verlof van 19 t/m 21 mei 2077", () => {
+      cy.intercept("POST", "/leaves/").as("maakVerlof");
       openAanvraag("2077-05-19");
 
       cy.get("#leave-type").select("Vakantie");
@@ -77,8 +80,22 @@ describe("verlof aanvragen", () => {
 
       cy.get(SUBMIT).click();
 
+      cy.wait("@maakVerlof").its("response.statusCode").should("eq", 400);
+      cy.contains(
+        "Je kunt verlof alleen aanvragen tot en met 31 december",
+      ).should("be.visible");
       cy.contains("Aanvraag ingediend").should("not.exist");
-      cy.get('[role="alert"]').should("be.visible");
+    });
+  });
+
+  describe("Het jaar kiezen in de kalender", () => {
+    it("springt met de jaar-dropdown naar volgend jaar", () => {
+      const volgendJaar = new Date().getFullYear() + 1;
+      openAanvraag();
+
+      cy.get('select[aria-label="Jaar"]').select(String(volgendJaar));
+
+      cy.contains("h2", String(volgendJaar)).should("be.visible");
     });
   });
 
@@ -111,7 +128,7 @@ describe("verlof aanvragen", () => {
       cy.get("@maakVerlof.all").should("have.length", 0);
     });
 
-    it("telt een klik op een dag als een verlofperiode van een dag", () => {
+    it("telt een klik op een dag als een verlofperiode van één dag", () => {
       const { iso, startDag } = willekeurigeWerkdagen();
       openAanvraag(iso);
 
@@ -139,24 +156,25 @@ describe("verlof aanvragen", () => {
     it("toont een melding wanneer de API de aanvragen afremt", () => {
       const { iso, startDag, eindDag } = willekeurigeWerkdagen();
 
+      cy.intercept("POST", "/leaves/").as("maakVerlof");
+
+      openAanvraag(iso);
+      cy.get("#leave-type").select("Vakantie");
+      klikDag(startDag);
+      klikDag(eindDag);
+
       cy.window().then((win) => {
         const token = win.localStorage.getItem("auth_token");
 
         Cypress._.times(65, () =>
           cy.request({
-            url: "/leaves/",
+            url: "/leave_balances/summary/",
             headers: { Authorization: `Token ${token}` },
             failOnStatusCode: false,
           }),
         );
       });
 
-      cy.intercept("POST", "/leaves/").as("maakVerlof");
-      openAanvraag(iso);
-
-      cy.get("#leave-type").select("Vakantie");
-      klikDag(startDag);
-      klikDag(eindDag);
       cy.get(SUBMIT).click();
 
       cy.wait("@maakVerlof").its("response.statusCode").should("eq", 429);
