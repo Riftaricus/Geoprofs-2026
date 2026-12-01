@@ -6,6 +6,7 @@ from api_geoprofs.services.leave_attachments import (
 )
 from api_geoprofs.services.leave_balance import get_leave_summary
 from api_geoprofs.services.leave_days import count_workdays
+from api_geoprofs.services.leave_limits import get_latest_leave_date
 from api_geoprofs.services.leave_request import create_leave_request
 
 LEAVE_TYPES = (
@@ -76,6 +77,18 @@ class LeaveRequestSerializer(serializers.ModelSerializer):
         if end_date < start_date:
             raise serializers.ValidationError(
                 {"end_date": "De einddatum ligt voor de startdatum."}
+            )
+
+        latest_date = get_latest_leave_date()
+
+        if end_date > latest_date:
+            raise serializers.ValidationError(
+                {
+                    "end_date": (
+                        "Je kunt verlof alleen aanvragen tot en met "
+                        f"31 december {latest_date.year}."
+                    )
+                }
             )
 
         workdays = count_workdays(start_date, end_date)

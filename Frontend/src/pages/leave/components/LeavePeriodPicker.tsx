@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { addMonths, format, parseISO, subMonths } from "date-fns";
+import {
+  addMonths,
+  format,
+  parseISO,
+  setYear,
+  startOfMonth,
+  subMonths,
+} from "date-fns";
 import { nl } from "date-fns/locale/nl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -44,12 +51,39 @@ export function LeavePeriodPicker({
     setPickingEnd(false);
   };
 
+  //verlof kan tot en met volgend jaar aangevraagd worden. Het getoonde jaar
+  //staat er altijd bij, ook als je via een link in een ander jaar uitkomt
+  const thisYear = new Date().getFullYear();
+  const viewedYear = currentDate.getFullYear();
+
+  const years = Array.from(new Set([thisYear, thisYear + 1, viewedYear])).sort(
+    (a, b) => a - b,
+  );
+
+  //naar een ander jaar, in dezelfde maand
+  const handleYearChange = (year: number) => {
+    setCurrentDate(setYear(startOfMonth(currentDate), year));
+  };
+
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold text-ink">Periode *</p>
 
         <div className="flex items-center gap-1">
+          <select
+            aria-label="Jaar"
+            value={viewedYear}
+            onChange={(event) => handleYearChange(Number(event.target.value))}
+            className="mr-1 h-9 rounded-md border border-line bg-white px-2 text-sm text-ink"
+          >
+            {years.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+
           <button
             type="button"
             onClick={() => setCurrentDate(subMonths(currentDate, 1))}
