@@ -22,7 +22,11 @@ jobs:
         run: |
           python -m venv .venv
           source .venv/bin/activate
-          pip install --no-cache-dir -r requirements.txt
+          python -m pip install -r requirements.txt
+
+      - name: Generate test secret key
+        run: |
+          echo "SECRET_KEY=$(.venv/bin/python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" >> "$GITHUB_ENV"
 
       - name: Run tests
         run: |
