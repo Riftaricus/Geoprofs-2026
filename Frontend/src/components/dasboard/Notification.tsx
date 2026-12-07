@@ -1,26 +1,22 @@
-type NotificationType = {
-    reason_sm?: string | undefined,
-    subject: string,
-    status: string
-}
+import type { leaveNotificationType } from "../../api/leaveNotification/model";
 
 type MotificationProps = {
-    message: NotificationType
+    message: leaveNotificationType
 }
 
 const colors: Record<string, string> = {
-    "rejected": "bg-red-400",
+    "denied": "bg-red-400",
     "pending": "bg-orange-400",
     "accepted": "bg-green-400",
 };
 
 export function Notification({ message }: MotificationProps) {
     return (
-        <div className="h-[15vh] w-full p-2 grid grid-cols-3 rounded-2xl text-center text-xl bg-[#d4d0d078]">
-            <p>{message.subject}</p>
+        <div className="h-fit w-full p-2 grid grid-cols-3 rounded-2xl text-center text-xl bg-[#d4d0d078]">
+            <p>{message.leave_type}</p>
 
             {
-                message.reason_sm ?? <p>{message.reason_sm}</p>
+                message.comment ?? <p>{message.comment}</p>
             }
             
             <p>

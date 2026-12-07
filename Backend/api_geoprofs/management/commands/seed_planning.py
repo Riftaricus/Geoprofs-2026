@@ -1,8 +1,10 @@
-from datetime import datetime, time, timedelta
+import random
 
+from datetime import datetime, time, timedelta, date
 from api_geoprofs.models.leave import Leave
 from api_geoprofs.models.leave_balance import LeaveBalance
 from api_geoprofs.models.planning_item import PlanningItem
+from api_geoprofs.models.user_data import UserData
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -12,7 +14,11 @@ User = get_user_model()
 
 
 class Command(BaseCommand):
-    help = "Create test users and seed planning items and leave requests."
+    help = "Creates test users with:\n" \
+            " - personal data\n" \
+            " - seed planning items\n" \
+            " - leave requests \n" \
+            " - leave balance"
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -37,12 +43,12 @@ class Command(BaseCommand):
             )
 
             self.seed_leave_balance(user)
+            self.seed_user_data(user, today)
             self.seed_work_items(user, today)
             self.seed_leave_items(user, today)
 
         self.stdout.write(self.style.SUCCESS(f"Seeder succesvol uitgevoerd voor {len(users)} gebruikers."))
 
-    
     def seed_users(self):
         test_users = [
             {
@@ -76,6 +82,7 @@ class Command(BaseCommand):
             )
 
             user.email = data["email"]
+            
             user.set_password(data["password"])
             user.is_active = True
             user.save()
@@ -94,7 +101,6 @@ class Command(BaseCommand):
             users.append(user)
 
         return users
-
 
     def seed_leave_balance(self, user):
         """
@@ -218,3 +224,22 @@ class Command(BaseCommand):
                 current_date += timedelta(days=1)
 
         self.stdout.write("  3 verlofaanvragen aangemaakt.")
+
+    def seed_user_data(self, user, today):
+        first_names = ["[SEED] John", "[SEED] Jane"]
+        last_names = ["[SEED] Doe", "[SEED] Dont"]
+
+        user_data, created = UserData.objects.update_or_create(
+            user=user,
+            defaults={
+                "first_name": random.choice(first_names),
+                "last_name": random.choice(last_names),
+                "phone_number": "0612345678",
+                "adress": "examplestreet",
+                "post_code": "6666LF",
+                "birth_date": today,
+                "country": "atlantis",
+                "city": "hell",
+                "bsn": 876534,
+            },
+        )

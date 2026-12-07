@@ -4,7 +4,10 @@ type TeamPresence = {
   color: string;
 }
 
-type LeaveType = TeamPresence;
+export type LeaveType = {
+  total_balance: number;
+  used_balance: number;
+};
 
 type MessageType = {
   reason_sm: string;
@@ -12,12 +15,11 @@ type MessageType = {
   status?: string | null;
 }
 
-interface UserData {
+export interface UserData {
   first_name: string;
   last_name: string;
-  email: string;
+  adress: string;
   phone_number: string;
-  profile_photo: string | null;
   leave: LeaveType[];
   messages: MessageType[];
 }
