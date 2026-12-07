@@ -226,7 +226,7 @@ export function WorkerPage() {
 
   return (
     <DashboardLayout role="worker">
-      <div className="h-full flex flex-col justify-around items-center w-full rounded-xl border border-slate-200 bg-[#F3F4F6] p-6 shadow-sm">
+      <div className="h-full flex flex-col justify-around items-center w-full rounded-xl border border-slate-200 bg-canvas p-6 shadow-sm">
         {
           popUp &&
           <PopUp closerCallback={setPopUp}>
@@ -244,7 +244,7 @@ export function WorkerPage() {
         }
 
         <div className="w-full h-fit flex justify-center">
-          <h1 className="text-2xl h-fit font-semibold text-[#0E3A5B]">
+          <h1 className="text-2xl h-fit font-semibold text-geo-800">
             Welkom op je dashboard {mockUser.fname} {mockUser.lname}.
           </h1>
         </div>
