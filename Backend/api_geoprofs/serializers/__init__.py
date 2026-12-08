@@ -8,6 +8,7 @@ from api_geoprofs.serializers.user_data_serializer import UserDataSerializer
 from api_geoprofs.serializers.leave_summary_serializer import LeaveSummarySerializer
 from api_geoprofs.serializers.leave_request_serializer import LeaveRequestSerializer
 from api_geoprofs.serializers.role_serializer import RoleSerializer
+from api_geoprofs.serializers.team_serializer import TeamSerializer, TeamMemberSerializer
 
 __all__ = [
     "AuditLogSerializer",
@@ -20,5 +21,7 @@ __all__ = [
     "PlanningItemSerializer",
     "RegisterSerializer",
     "RoleSerializer",
-    "UserDataSerializer"
+    "UserDataSerializer",
+    "TeamSerializer",
+    "TeamMemberSerializer",
 ]

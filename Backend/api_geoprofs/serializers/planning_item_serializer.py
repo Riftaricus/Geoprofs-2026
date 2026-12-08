@@ -8,10 +8,12 @@ class PlanningItemSerializer(serializers.ModelSerializer):
         model = PlanningItem
         fields = [
             "id",
-            "user_id",
+            "author_id",
             "title",
             "time_start",
             "time_end",
             "item_type",
             "leave_id",
+            "users",
+            "teams",
         ]

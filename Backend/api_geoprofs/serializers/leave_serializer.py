@@ -6,7 +6,16 @@ from api_geoprofs.models import Leave
 class LeaveSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Leave
-        fields = ["user_id", "start_date", "end_date", "reason", "status", "comment"]
+        fields = [
+            "id",
+            "user_id",
+            "start_date",
+            "end_date",
+            "type",
+            "reason",
+            "status",
+            "comment",
+        ]
 
     def create(self, validated_data):
         return Leave.objects.create(**validated_data)
