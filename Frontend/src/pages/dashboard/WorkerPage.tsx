@@ -38,25 +38,29 @@ export function WorkerPage() {
     );
 
     getPlanning().then((plan) => setPlanning(plan));
-    getLeaveRequests().then((l) => setLeaves(l))
-
+    getLeaveRequests().then((l) => setLeaves(l));
   }, [])
 
   // function to get the soonest shift
   function getSoonestShift() {
-    let soonest: Date | null = null;
+    let soonest: Date = new Date();
+    soonest.setHours(23)
 
     planning?.map((item) => {
       if (soonest == null) {
-        soonest = new Date(item.startTime);
         return;
       }
 
-      if (new Date(item.startTime) < soonest && new Date(item.startTime).getDay() > new Date().getDay()) {
+      console.log(new Date(item.startTime), soonest);
+      
+
+      if (new Date(item.startTime) < soonest) {
         soonest = new Date(item.startTime);
         return;
       }
     })
+
+    console.log(soonest)
 
     if (soonest == null) {
       return new Date();
