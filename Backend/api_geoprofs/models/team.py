@@ -10,6 +10,11 @@ class Team(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     name = models.CharField(max_length=45)
     manager = models.ForeignKey(User, on_delete=models.PROTECT, related_name="managed_teams")
+    members = models.ManyToManyField(
+        User,
+        through="api_geoprofs.TeamMember",
+        related_name="teams",
+    )
 
 
 class TeamMember(models.Model):

@@ -4,9 +4,10 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.test import Client, RequestFactory, TestCase
+from rest_framework.test import APIClient
 
 from api_geoprofs.functions import log, notify
-from api_geoprofs.models import AuditLog, Notification, Permission, Role, UserRole
+from api_geoprofs.models import AuditLog, Notification, Permission, Role, Team, TeamMember, UserRole
 from api_geoprofs.permissions import HasRolePermission
 from api_geoprofs.serializers import RegisterSerializer
 
@@ -123,6 +124,79 @@ class PermissionsTestCase(TestCase):
         view = SimpleNamespace(required_role_permission="roles.read")
 
         self.assertFalse(HasRolePermission().has_permission(request, view))
+
+
+class TeamRoutesTestCase(TestCase):
+    def setUp(self):
+        self.client = APIClient()
+        self.manager = get_user_model().objects.create_user(
+            username="team-manager",
+            password="Testing1234",
+        )
+        self.member = get_user_model().objects.create_user(
+            username="team-member",
+            password="Testing1234",
+        )
+        self.client.force_authenticate(self.manager)
+
+    def test_team_crud_and_member_replacement(self):
+        response = self.client.post(
+            "/teams/",
+            {"name": "Engineering", "manager_id": self.manager.pk},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        team_id = response.data["id"]
+
+        response = self.client.put(
+            "/teams/",
+            {
+                "team_id": team_id,
+                "name": "Platform",
+                "manager_id": self.member.pk,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["name"], "Platform")
+        self.assertEqual(response.data["manager_id"], self.member.pk)
+        self.assertEqual(self.client.get("/teams/").status_code, 200)
+
+        response = self.client.post(
+            f"/teams/{team_id}/",
+            {"members": [self.member.pk]},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["members"], [self.member.pk])
+
+        response = self.client.get(f"/teams/{team_id}/")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["members"], [self.member.pk])
+
+        response = self.client.put(
+            f"/teams/{team_id}/",
+            {"members": []},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(TeamMember.objects.filter(team_id=team_id).exists())
+
+        response = self.client.delete(f"/teams/{team_id}/")
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Team.objects.filter(pk=team_id).exists())
+
+    def test_collection_delete_uses_team_id(self):
+        team = Team.objects.create(name="Support", manager=self.manager)
+
+        response = self.client.delete(
+            "/teams/",
+            {"team_id": str(team.pk)},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 204)
+        self.assertFalse(Team.objects.filter(pk=team.pk).exists())
 
 
 class ThrottlingTestCase(TestCase):
