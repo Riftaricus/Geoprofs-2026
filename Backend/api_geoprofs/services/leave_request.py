@@ -31,6 +31,7 @@ def create_leave_request(user, validated_data: dict) -> Leave:
         start_date=validated_data["start_date"],
         end_date=validated_data["end_date"],
         reason=validated_data["reason"],
+        type=validated_data["type"],
         comment=validated_data.get("comment") or None,
         status=Leave.LeaveStatus.PENDING,
     )
@@ -39,7 +40,7 @@ def create_leave_request(user, validated_data: dict) -> Leave:
 
     for day in iter_workdays(leave.start_date, leave.end_date):
         PlanningItem.objects.create(
-            user=user,
+            author=user,
             title=LEAVE_PLANNING_TITLE,
             item_type=PlanningItem.ItemType.LEAVE,
             time_start=_make_datetime(day),
