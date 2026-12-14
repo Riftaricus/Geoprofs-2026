@@ -46,13 +46,27 @@ jobs:
           cache: npm
           cache-dependency-path: Frontend/package-lock.json
 
+      - name: Install frontend dependencies
+        working-directory: Frontend
+        run: npm ci
+
+      - name: Start frontend
+        working-directory: Frontend
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > vite.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:5173/; then echo "Frontend up"; cat vite.log; exit 0; fi
+            sleep 2
+          done
+          echo "Frontend failed to start:"
+          cat vite.log
+          exit 1
+
       - name: Cypress run
         uses: cypress-io/github-action@v6
         with:
           working-directory: Frontend
-          start: npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
-          wait-on: "http://127.0.0.1:5173"
-          wait-on-timeout: 120
+          install: false
           browser: chrome
 
       - name: Upload screenshots on failure
