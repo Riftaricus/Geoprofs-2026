@@ -30,6 +30,7 @@ jobs:
         working-directory: Backend
         run: |
           .venv/bin/python manage.py migrate
+          .venv/bin/python manage.py seed_planning
           nohup .venv/bin/python manage.py runserver 127.0.0.1:8000 > backend.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -s -o /dev/null http://127.0.0.1:8000/; then echo "Backend up"; exit 0; fi
