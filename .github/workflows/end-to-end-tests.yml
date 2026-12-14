@@ -19,9 +19,8 @@ jobs:
         uses: cypress-io/github-action@v6
         with:
           working-directory: Frontend
-          build: npm run build
-          start: npm start
-          wait-on: "http://localhost:3000"
+          start: npm run dev
+          wait-on: "http://127.0.0.1:5173"
           wait-on-timeout: 120
           browser: chrome
 
