@@ -7,7 +7,15 @@ from django.test import Client, RequestFactory, TestCase
 from rest_framework.test import APIClient
 
 from api_geoprofs.functions import log, notify
-from api_geoprofs.models import AuditLog, Notification, Permission, Role, Team, TeamMember, UserRole
+from api_geoprofs.models import (
+    AuditLog,
+    Notification,
+    Permission,
+    Role,
+    Team,
+    TeamMember,
+    UserRole,
+)
 from api_geoprofs.permissions import HasRolePermission
 from api_geoprofs.serializers import RegisterSerializer
 
