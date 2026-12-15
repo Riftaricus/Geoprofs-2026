@@ -12,65 +12,60 @@ import type { FullUser } from "../../api/user/mapper";
 import type { leaveNotificationType } from "../../api/leaveNotification/model";
 
 export function WorkerPage() {
-  type leaveType = {
+  type LeaveType = {
     label: string;
     value: number;
     color: string;
   }
 
+  type ShiftTimesType = {
+    unit: string;
+    result: number;
+  }
+
   const [popUp, setPopUp] = useState(false);
   const [user, setUser] = useState<FullUser | null>(null);
-  const [leave, setLeave] = useState<leaveType[] | null>(null);
+  const [leave, setLeave] = useState<LeaveType[] | null>(null);
   const [leaves, setLeaves] = useState<leaveNotificationType[] | null>(null);
-  const [planning, setPlanning] = useState<PlanningItem[] | null>(null);
-
-  const curDate = new Date()
+  const [nextShift, setNextShift] = useState<ShiftTimesType[] | null>(null);
 
   useEffect(() => {
-    getUser().then(
-      (res) => {
-        setUser(res);
-        setLeave([
-          { label: 'Dagen gebruikt', value: res.leave.used, color: '#ff6467' },
-          { label: 'Dagen over', value: res.leave.total - res.leave.used, color: '#05df72' }
-        ]);
-      }
-    );
-
-    getPlanning().then((plan) => setPlanning(plan));
-    getLeaveRequests().then((l) => setLeaves(l));
+    setStates();
   }, [])
 
   // function to get the soonest shift
-  function getSoonestShift() {
-    let soonest: Date = new Date();
-    soonest.setHours(23)
+  function getSoonestShift(planning: PlanningItem[]) {
+    let soonest: number | null = null;
 
-    planning?.map((item) => {
+    planning.forEach((shift) => {
+      let tmpDate = new Date(shift.startTime);
+      let diff = dateDiff(tmpDate);
+      let tommorow = dateDiff(new Date(new Date().setDate(new Date().getDate() + 1)));
+
       if (soonest == null) {
-        return;
+        soonest = diff;
+      } else {
+        if (diff < soonest && diff > tommorow) {
+          soonest = diff;
+        }
       }
+    });
 
-      console.log(new Date(item.startTime), soonest);
-      
-
-      if (new Date(item.startTime) < soonest) {
-        soonest = new Date(item.startTime);
-        return;
-      }
-    })
-
-    console.log(soonest)
-
-    if (soonest == null) {
-      return new Date();
-    } else {
-      return soonest;
-    }
+    return soonest;
   }
 
   // function to get date diffrence in workable format
-  function ShiftDiff(shift: Date) {
+  function dateDiff(shift: Date) {
+    const curDate = new Date();
+    const posixShift = Date.UTC(shift.getFullYear(), shift.getMonth(), shift.getDate(), shift.getHours());
+    const posixCurrent = Date.UTC(curDate.getFullYear(), curDate.getMonth(), curDate.getDate(), curDate.getHours());
+
+    let diff = Math.abs(posixShift - posixCurrent);
+
+    return diff;
+  }
+
+  function timeTillNextShift(diff: number) {
     const MS_PER_HOUR = 1000 * 60 * 60;
     const MS_PER_DAY = MS_PER_HOUR * 24;
     const MS_PER_WEEK = MS_PER_DAY * 7;
@@ -80,11 +75,6 @@ export function WorkerPage() {
       ["dagen", "dag", MS_PER_DAY],
       ["uur", "uur", MS_PER_HOUR]
     ]
-
-    const posixShift = Date.UTC(shift.getFullYear(), shift.getMonth(), shift.getDate(), shift.getHours());
-    const posixCurrent = Date.UTC(curDate.getFullYear(), curDate.getMonth(), curDate.getDate(), curDate.getHours());
-
-    let diff = Math.abs(posixShift - posixCurrent);
 
     return ms.map(([more, one, millis]) => {
       const result = Math.floor(diff / millis);
@@ -107,7 +97,24 @@ export function WorkerPage() {
     setPopUp(false);
   }
 
-  const shiftDiff = ShiftDiff(getSoonestShift());
+  function setStates() {
+    getUser().then(
+      (res) => {
+        setUser(res);
+        setLeave([
+          { label: 'Dagen gebruikt', value: res.leave.used, color: '#ff6467' },
+          { label: 'Dagen over', value: res.leave.total - res.leave.used, color: '#05df72' }
+        ]);
+      }
+    );
+
+    getPlanning().then((plan) => {
+      setNextShift(timeTillNextShift(getSoonestShift(plan) ?? 0));
+    });
+
+    getLeaveRequests().then((l) => setLeaves(l));
+  }
+
 
   return (
     <DashboardLayout role="worker">
@@ -163,7 +170,7 @@ export function WorkerPage() {
 
             <div className="w-full h-9/10 gap-y-2 flex flex-col justify-center items-center">
               {
-                shiftDiff.map(({ unit, result }) => {
+                nextShift?.map(({ unit, result }) => {
                   if (result > 0) {
                     return <p className="text-3xl"><b>{result}</b> {unit}</p>;
                   }
