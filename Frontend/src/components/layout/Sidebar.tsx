@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from "react-router";
 import {
   BarChart3,
   CalendarDays,
+  CalendarCheck,
   CalendarPlus,
   FolderKanban,
   LayoutDashboard,
@@ -42,6 +43,11 @@ const managerNavigation = [
     label: "Verlof aanvragen",
     path: "/verlof/aanvragen",
     icon: CalendarPlus,
+  },
+  {
+    label: "Verlof beoordelen",
+    path: "/verlof/beoordelen",
+    icon: CalendarCheck,
   },
   {
     label: "Rapporten",
