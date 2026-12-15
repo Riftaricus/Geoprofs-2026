@@ -235,9 +235,9 @@ class Command(BaseCommand):
             defaults={
                 "first_name": random.choice(first_names),
                 "last_name": random.choice(last_names),
-                "phone_number": "0612345678",
-                "adress": "examplestreet",
-                "post_code": "6666LF",
+                "phone_number": random.randint(111111, 999999),
+                "address": "examplestreet",
+                "postcode": "6666LF",
                 "birth_date": today,
                 "country": "atlantis",
                 "city": "hell",
