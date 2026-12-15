@@ -17,6 +17,7 @@ export type LeaveSummary = {
 //moet overeenkomen met LEAVE_TYPES in de backend
 export const LEAVE_TYPES = [
   "Vakantie",
+  "Ziek",
   "Persoonlijk verlof",
   "Bijzonder verlof",
   "Studieverlof",
