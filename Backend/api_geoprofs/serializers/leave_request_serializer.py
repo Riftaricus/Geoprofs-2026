@@ -25,7 +25,17 @@ class LeaveRequestSerializer(serializers.ModelSerializer):
     De gebruiker komt uit het request en wordt nooit uit de body gelezen.
     """
 
-    leave_type = serializers.ChoiceField(choices=LEAVE_TYPES, source="reason")
+    leave_type = serializers.ChoiceField(
+        choices=Leave.LeaveType.choices,
+        source="type",
+    )
+    reason = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+        default="",
+        max_length=MAX_COMMENT_LENGTH,
+    )
     comment = serializers.CharField(
         max_length=MAX_COMMENT_LENGTH,
         required=False,
@@ -47,6 +57,7 @@ class LeaveRequestSerializer(serializers.ModelSerializer):
             "leave_type",
             "start_date",
             "end_date",
+            "reason",
             "comment",
             "status",
             "workdays",

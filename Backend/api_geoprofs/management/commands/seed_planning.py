@@ -138,7 +138,7 @@ class Command(BaseCommand):
 
             #werkdag: 09:00 - 17:00.
             PlanningItem.objects.create(
-                user=user,
+                author=user,
                 title="[SEED] Werkdag",
                 item_type=PlanningItem.ItemType.WORK,
                 time_start=self.make_datetime(date, 9),
@@ -147,7 +147,7 @@ class Command(BaseCommand):
 
             #ik heb break maar toegevoegd alleen ja... we werken met dagen 
             PlanningItem.objects.create(
-                user=user,
+                author=user,
                 title="[SEED] Lunchpauze",
                 item_type=PlanningItem.ItemType.BREAK,
                 time_start=self.make_datetime(date, 12),
@@ -180,7 +180,7 @@ class Command(BaseCommand):
             {
                 "offset": 21,
                 "duration": 1,
-                "status": Leave.LeaveStatus.DENIED,
+                "status": Leave.LeaveStatus.REJECTED,
                 "reason": "[SEED] Persoonlijke reden",
                 "title": "[SEED] Afgewezen verlof",
             },
@@ -200,6 +200,7 @@ class Command(BaseCommand):
                 start_date=start_date,
                 end_date=end_date,
                 reason=example["reason"],
+                type=Leave.LeaveType.HOLIDAY,
                 status=example["status"],
                 comment="Aangemaakt door de planning-seeder.",
             )
@@ -209,7 +210,7 @@ class Command(BaseCommand):
 
             while current_date <= end_date:
                 PlanningItem.objects.create(
-                    user=user,
+                    author=user,
                     title=example["title"],
                     item_type=PlanningItem.ItemType.LEAVE,
                     time_start=self.make_datetime(

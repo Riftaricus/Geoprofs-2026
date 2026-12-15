@@ -11,7 +11,9 @@ from api_geoprofs.serializers import PlanningItemSerializer
 @permission_classes([permissions.IsAuthenticated])
 def planning_items(request):
     if request.method == "GET":
-        items = PlanningItem.objects.filter(user=request.user)
+        items = PlanningItem.objects.filter(
+            author=request.user
+        ).distinct() | PlanningItem.objects.filter(users=request.user).distinct()
 
         print("Ingelogde gebruiker:", request.user.id, request.user.email)
         print("Aantal planningitems:", items.count())
@@ -21,5 +23,5 @@ def planning_items(request):
 
     serializer = PlanningItemSerializer(data=request.data, context={"request": request})
     serializer.is_valid(raise_exception=True)
-    serializer.save(user=request.user)
+    serializer.save(author=request.user)
     return Response(serializer.data, status=drf_status.HTTP_201_CREATED)

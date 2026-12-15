@@ -6,4 +6,4 @@ from api_geoprofs.models import Notification
 class NotificationSerializer(serializers.HyperlinkedModelSerializer):
     class Meta:
         model = Notification
-        fields = ["title", "description", "timestamp"]
+        fields = ["id", "user_id", "title", "description", "timestamp"]

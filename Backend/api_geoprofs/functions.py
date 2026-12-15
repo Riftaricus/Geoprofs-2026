@@ -8,10 +8,10 @@ def log(comment: str, user_id: int = None) -> bool:
         return False
     if comment == None:
         return False
-    if comment.__len__() >= 100:
+    if comment.__len__() > 255:
         return False
 
-    log = AuditLog(comment=comment, timestamp=timestamp)
+    log = AuditLog(comment=comment, timestamp=timestamp, user_id=user_id)
     log.save()
     return True
 

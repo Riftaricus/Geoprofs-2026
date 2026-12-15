@@ -16,6 +16,7 @@ services:
       - "5173:5173"
     environment:
       - NODE_ENV=development
+      - API_PROXY_TARGET=http://django-web:8000
     develop:
       watch:
         - action: sync

@@ -27,6 +27,8 @@ from api_geoprofs.views import (
     register,
     role_detail,
     roles,
+    team_members,
+    teams,
     user_data,
 )
 from django.urls import path
@@ -45,4 +47,6 @@ urlpatterns = [
     path("planning-items/", planning_items),
     path("roles/", roles),
     path("roles/<uuid:role_id>/", role_detail),
+    path("teams/", teams),
+    path("teams/<uuid:team_id>/", team_members),
 ]

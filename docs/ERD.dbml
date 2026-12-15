@@ -1,0 +1,143 @@
+Enum leave_status {
+	pending
+	accepted
+	rejected
+}
+
+Table user {
+	id uuid [pk]
+	user_data_id uuid [ref: - user_data.id, unique, not null]
+	email varchar(128) [unique, not null]
+	password varchar(128) [not null]
+	role_id uuid [ref: > role.id, not null]
+}
+
+Table user_data {
+	id uuid [pk]
+	first_name varchar(128) [not null]
+	middle_name varchar(128)
+	last_name varchar(128) [not null]
+	birth_date date [not null]
+	bsn varchar(45) [not null]
+	phone_number varchar(20) [unique, not null]
+	city varchar(45) [not null]
+	postcode varchar(45) [not null]
+	house_number varchar(10) [not null]
+	province varchar(45)
+	country varchar(45)
+	leave_balance uuid [ref: - leave_balance.id, unique, not null]
+}
+
+Table leave_balance {
+	id uuid [pk]
+	balance integer [not null]
+}
+
+Table team {
+	id uuid [pk]
+	name varchar(45) [not null]
+	manager_id uuid [ref: > user.id, not null]
+}
+
+Table team_member {
+	team_id uuid [ref: > team.id, not null]
+	member_id uuid [ref: > user.id, not null]
+
+	indexes {
+		(team_id, member_id) [pk]
+	}
+}
+
+Table role {
+	id uuid [pk]
+	role_name varchar(45) [not null]
+	description varchar(128)
+	created_at datetime
+	updated_at datetime
+}
+
+Table role_permission {
+	role_id uuid [ref: > role.id, not null]
+	permission_id uuid [ref: > permission.id, not null]
+	assigned_at datetime
+
+	indexes {
+		(role_id, permission_id) [pk]
+	}
+}
+
+Table permission {
+	id uuid [pk]
+	action varchar(45) [unique, not null]
+	description varchar(128)
+	created_at datetime
+}
+
+Table audit_log {
+	id uuid [pk]
+	user_id uuid [ref: > user.id, not null]
+	comment varchar(255) [not null]
+	timestamp datetime [not null]
+}
+
+Table leave {
+	id uuid [pk]
+	user_id uuid [ref: > user.id, not null]
+	start_date datetime [not null]
+	end_date datetime [not null]
+	type uuid [ref: > leave_type.id, not null]
+	reason varchar(128) [not null]
+	status leave_status [not null]
+	comment varchar(128)
+}
+
+Table leave_type {
+	id uuid [pk]
+	name varchar(45) [not null]
+	description varchar(128)
+	timestamp datetime [not null]
+}
+
+Table notification {
+	id uuid [pk]
+	user_id uuid [ref: > user.id, not null]
+	title varchar(128) [not null]
+	description varchar(255) [not null]
+	timestamp datetime [not null]
+}
+
+Table planning_item {
+	id uuid [pk]
+	author_id uuid [ref: > user.id, not null]
+
+	title varchar(128) [not null]
+	time_start datetime [not null]
+	time_end datetime [not null]
+	type uuid [ref: > planning_item_type.id, not null]
+	leave_id uuid [ref: >? leave.id]
+}
+
+Table planning_item_type {
+	id uuid [pk]
+	name varchar(45) [not null]
+	description varchar(128)
+	timestamp datetime [not null]
+}
+
+Table planning_item_user {
+	planning_item_id uuid [ref: > planning_item.id, not null]
+	user_id uuid [ref: > user.id, not null]
+
+	indexes {
+		(planning_item_id, user_id) [pk]
+	}
+}
+
+Table planning_item_team {
+	planning_item_id uuid [ref: > planning_item.id, not null]
+	team_id uuid [ref: > team.id, not null]
+
+	indexes {
+		(planning_item_id, team_id) [pk]
+	}
+}

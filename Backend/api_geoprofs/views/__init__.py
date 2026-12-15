@@ -5,6 +5,7 @@ from .notifications import notifications
 from .planning import planning_items
 from .roles import role_detail, roles
 from .system import health
+from .team import team_members, teams
 from .users import user_data
 
 __all__ = [
@@ -21,5 +22,7 @@ __all__ = [
     "register",
     "role_detail",
     "roles",
+    "team_members",
+    "teams",
     "user_data",
 ]
