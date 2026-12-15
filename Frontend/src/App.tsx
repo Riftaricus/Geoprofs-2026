@@ -8,36 +8,29 @@ import { LeaveRequestPage } from "./pages/leave/LeaveRequestPage";
 import { ReviewLeavePage } from "./pages/leave/ReviewLeavePage";
 import Login from "./pages/LoginPage";
 import ProtectedRoute from "./auth/ProtectedRoute";
-
-type UserRole = "manager" | "worker";
+import { useAuth } from "./auth/AuthContext";
 
 function App() {
-  const role = "worker" as UserRole;
-
+  const { user } = useAuth();
+  const isManager = user?.role_name?.toLowerCase() == "manager";
+  console.log(isManager);
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
-
       <Route element={<ProtectedRoute />}>
-        {role == "manager" && (
+        <Route path="/dashboard" element={isManager ? <ManagerPage /> : <WorkerPage />} />
+        <Route path="/profiel" element={<ProfilePage />} />
+        <Route path="/projecten" element={<div>Projecten</div>} />
+        <Route path="/planning" element={<PlanningPage />} />
+        <Route path="/verlof/aanvragen" element={<LeaveRequestPage />} />
+        {isManager && (
           <>
-            <Route path="/dashboard" element={<ManagerPage />} />
             <Route path="/werknemers" element={<div>Werknemers</div>} />
             <Route path="/rapporten" element={<div>Rapporten</div>} />
             <Route path="/verlof/beoordelen" element={<ReviewLeavePage />} />
           </>
         )}
-
-        {role == "worker" && (
-          <Route path="/dashboard" element={<WorkerPage />} />
-        )}
-
-        <Route path="/profiel" element={<ProfilePage />} />
-        <Route path="/projecten" element={<div>Projecten</div>} />
-        <Route path="/planning" element={<PlanningPage />} />
-        <Route path="/verlof/aanvragen" element={<LeaveRequestPage />} />
       </Route>
-
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>

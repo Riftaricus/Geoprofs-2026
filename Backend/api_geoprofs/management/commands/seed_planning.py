@@ -4,6 +4,7 @@ from datetime import datetime, time, timedelta, date
 from api_geoprofs.models.leave import Leave
 from api_geoprofs.models.leave_balance import LeaveBalance
 from api_geoprofs.models.planning_item import PlanningItem
+from api_geoprofs.models.team import Team
 from api_geoprofs.models.user_data import UserData
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
@@ -47,6 +48,8 @@ class Command(BaseCommand):
             self.seed_work_items(user, today)
             self.seed_leave_items(user, today)
 
+        self.seed_team(users)
+
         self.stdout.write(self.style.SUCCESS(f"Seeder succesvol uitgevoerd voor {len(users)} gebruikers."))
 
     def seed_users(self):
@@ -70,6 +73,12 @@ class Command(BaseCommand):
                 "username": "test",
                 "email": "test@example.com",
                 "password": "test1!",
+            },
+            #manager van het seed-team, zie seed_team()
+            {
+                "username": "seed_manager",
+                "email": "seed_manager@example.com",
+                "password": "TestPassword123!",
             },
         ]
 
@@ -101,6 +110,29 @@ class Command(BaseCommand):
             users.append(user)
 
         return users
+
+    def seed_team(self, users):
+        """
+        Maak een team aan met seed_manager als manager en seed_user1 t/m 3
+        als leden. Zo ziet de manager hun openstaande verlofaanvragen op
+        de pagina 'Verlof beoordelen'.
+        """
+        by_username = {user.username: user for user in users}
+        manager = by_username["seed_manager"]
+
+        team, _ = Team.objects.get_or_create(
+            name="[SEED] Team",
+            defaults={"manager": manager},
+        )
+
+        team.manager = manager
+        team.save()
+
+        team.members.set(
+            [by_username[f"seed_user{number}"] for number in (1, 2, 3)]
+        )
+
+        self.stdout.write(f"  Team '{team.name}' met {team.members.count()} leden aangemaakt.")
 
     def seed_leave_balance(self, user):
         """

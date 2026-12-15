@@ -1,5 +1,5 @@
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model
+from django.contrib.auth import get_user_model, login as django_login
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
 from rest_framework import permissions
@@ -30,7 +30,7 @@ def dev_login(request):
             status=404,
         )
 
-    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    django_login(request, user, backend="django.contrib.auth.backends.ModelBackend")
 
     return JsonResponse({
         "message": "Development login succesvol",
