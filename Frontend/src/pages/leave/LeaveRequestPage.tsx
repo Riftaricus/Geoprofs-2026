@@ -18,6 +18,7 @@ import { LeavePeriodPicker } from "./components/LeavePeriodPicker";
 import { LeaveSummaryCard } from "./components/LeaveSummaryCard";
 import {
   ATTACHMENT_EXTENSIONS,
+  getLeaveTypeLabel,
   LEAVE_TYPES,
   MAX_ATTACHMENT_MB,
   MAX_ATTACHMENTS,
@@ -197,10 +198,7 @@ export function LeaveRequestPage() {
               required
               placeholder="Kies een verloftype"
               value={values.leaveType}
-              options={LEAVE_TYPES.map((type) => ({
-                value: type,
-                label: type,
-              }))}
+              options={LEAVE_TYPES}
               error={errors.leave_type}
               onChange={(value) => handleChange("leaveType", value)}
             />
@@ -242,7 +240,7 @@ export function LeaveRequestPage() {
 
           <LeaveSummaryCard
             periodText={periodText}
-            leaveType={values.leaveType}
+            leaveType={getLeaveTypeLabel(values.leaveType)}
             workdays={workdays}
             available={summary?.available ?? null}
             submitting={submitting}

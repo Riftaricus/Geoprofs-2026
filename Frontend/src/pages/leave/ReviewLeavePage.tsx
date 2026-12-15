@@ -12,12 +12,7 @@ import { DashboardLayout } from "../../components/layout/DashboardLayout";
 import { Banner } from "../../components/ui/Banner";
 import { Button } from "../../components/ui/Button";
 import { PlanningCalendar } from "../planning/components/PlanningCalendar";
-
-//backend types
-const TYPE_LABELS: Record<string, string> = {
-  holiday: "Vakantie",
-  sick: "Ziek",
-};
+import { getLeaveTypeLabel } from "./leave.types";
 
 function formatDate(date: string) {
   return format(parseISO(date.slice(0, 10)), "d MMM yyyy", { locale: nl });
@@ -96,7 +91,7 @@ export function ReviewLeavePage() {
                     </p>
 
                     <p className="text-sm text-ink-muted">
-                      {TYPE_LABELS[leave.leave_type] ?? leave.leave_type} ·{" "}
+                      {getLeaveTypeLabel(leave.leave_type)} ·{" "}
                       {formatDate(leave.start_date)} t/m{" "}
                       {formatDate(leave.end_date)} · {leave.workdays}{" "}
                       {leave.workdays == 1 ? "dag" : "dagen"}
