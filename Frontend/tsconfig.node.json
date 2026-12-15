@@ -6,7 +6,8 @@
       "ES2023"
     ],
     "types": [
-      "node"
+      "node",
+      "cypress"
     ],
     "skipLibCheck": true,
     /* Bundler mode */

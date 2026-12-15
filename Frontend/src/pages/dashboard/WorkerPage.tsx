@@ -1,192 +1,63 @@
 import { DashboardLayout } from "../../components/layout/DashboardLayout";
 import { PieChart } from '@mui/x-charts/PieChart';
 import { Notification } from "../../components/dasboard/Notification";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PopUp } from "../../components/dasboard/Popup";
+import { getUser } from "../../api/user/mapper";
+import { getPlanning } from "../../api/planning/get";
+import { getLeaveRequests } from "../../api/leaveNotification/get";
 
-// date 1 week, 5 days, 7 hours later for testing
-// change to +6 to test the weeks disapearing, change to 0 to see only hours
-let testDate = new Date();
-testDate = new Date(testDate.getFullYear(), testDate.getMonth(), testDate.getDate() + 12, testDate.getHours() + 7);
-console.log(testDate)
-
-// test user object to test some features on the page
-const mockUser = {
-  fname: "John",
-  lname: "Doe",
-  leave: [
-    { label: 'Dagen gebruikt', value: 12, color: '#ff6467' },
-    { label: 'Dagen over', value: 18, color: '#05df72' }
-  ],
-  shift: {
-    dateTime: testDate
-  },
-  messages: [
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-    {
-      reason_sm: "geen vervanging",
-      subject: "Verlofaanvraag #1",
-      status: "rejected"
-    },
-    {
-      subject: "Verlofaanvraag #2",
-      status: "accepted"
-    },
-    {
-      subject: "Verlofaanvraag #3",
-      status: "pending"
-    },
-  ]
-}
+import type { PlanningItem } from "../../pages/planning/planning.types";
+import type { FullUser } from "../../api/user/mapper";
+import type { leaveNotificationType } from "../../api/leaveNotification/model";
+import type { LeaveGraphType, ShiftTimesType } from "./dasboard.types";
+import { useNavigate } from "react-router";
 
 export function WorkerPage() {
   const [popUp, setPopUp] = useState(false);
-  const curDate = new Date()
+  const [error, setError] = useState(false);
+  const [user, setUser] = useState<FullUser | null>(null);
+  const [leave, setLeave] = useState<LeaveGraphType[] | null>(null);
+  const [leaves, setLeaves] = useState<leaveNotificationType[] | null>(null);
+  const [nextShift, setNextShift] = useState<ShiftTimesType[] | null>(null);
+
+  useEffect(() => {
+    setStates();
+  }, [])
+
+  // function to get the soonest shift
+  function getSoonestShift(planning: PlanningItem[]) {
+    let soonest: number | null = null;
+
+    planning.forEach((shift) => {
+      let tmpDate = new Date(shift.startTime);
+      let diff = dateDiff(tmpDate);
+      let tommorow = dateDiff(new Date(new Date().setDate(new Date().getDate() + 1)));
+
+      if (soonest == null) {
+        soonest = diff;
+      } else {
+        if (diff < soonest && diff > tommorow) {
+          soonest = diff;
+        }
+      }
+    });
+
+    return soonest;
+  }
 
   // function to get date diffrence in workable format
-  function ShiftDiff(shift: Date) {
+  function dateDiff(shift: Date) {
+    const curDate = new Date();
+    const posixShift = Date.UTC(shift.getFullYear(), shift.getMonth(), shift.getDate(), shift.getHours());
+    const posixCurrent = Date.UTC(curDate.getFullYear(), curDate.getMonth(), curDate.getDate(), curDate.getHours());
+
+    let diff = Math.abs(posixShift - posixCurrent);
+
+    return diff;
+  }
+
+  function timeTillNextShift(diff: number) {
     const MS_PER_HOUR = 1000 * 60 * 60;
     const MS_PER_DAY = MS_PER_HOUR * 24;
     const MS_PER_WEEK = MS_PER_DAY * 7;
@@ -196,11 +67,6 @@ export function WorkerPage() {
       ["dagen", "dag", MS_PER_DAY],
       ["uur", "uur", MS_PER_HOUR]
     ]
-
-    const posixShift = Date.UTC(shift.getFullYear(), shift.getMonth(), shift.getDate(), shift.getHours());
-    const posixCurrent = Date.UTC(curDate.getFullYear(), curDate.getMonth(), curDate.getDate(), curDate.getHours());
-
-    let diff = Math.abs(posixShift - posixCurrent);
 
     return ms.map(([more, one, millis]) => {
       const result = Math.floor(diff / millis);
@@ -213,6 +79,7 @@ export function WorkerPage() {
     });
   }
 
+  //function for the "i am sick" button
   function quickSick(response: Boolean) {
     if (response) {
       //hier komt de implementatie van ziek melden
@@ -222,11 +89,42 @@ export function WorkerPage() {
     setPopUp(false);
   }
 
-  const shiftDiff = ShiftDiff(mockUser.shift.dateTime);
+  function setStates() {
+    getUser().then(
+      (res) => {
+        setUser(res);
+        setLeave([
+          { label: 'Dagen gebruikt', value: res.leave.used, color: '#ff6467' },
+          { label: 'Dagen over', value: res.leave.total - res.leave.used, color: '#05df72' }
+        ]);
+      }
+    ).catch(() => setError(true));
+
+    getPlanning().then((plan) => {
+      setNextShift(timeTillNextShift(getSoonestShift(plan) ?? 0));
+    }).catch(() => setError(true));
+
+    getLeaveRequests().then((l) => setLeaves(l)).catch(() => setError(true));
+  }
+
+  let navigate = useNavigate();
 
   return (
     <DashboardLayout role="worker">
       <div className="h-full flex flex-col justify-around items-center w-full rounded-xl border border-slate-200 bg-canvas p-6 shadow-sm">
+        {
+          error && <PopUp closerCallback={setError}>
+            <div className='w-9/10 h-8/10 flex justify-center items-center'>
+              <div className='w-full h-full flex flex-col items-center p-2'>
+                <p className='text-lg text-center'>Server error probeer het later opnieuw</p>
+
+                <div className='h-1/10 w-full flex justify-around items-center p-2'>
+                  <button onClick={() => navigate("/login")} className='bg-[#05df72] hover:bg-[#05ba60] hover:text-white p-1 rounded-full w-20'>terug naar login</button>
+                </div>
+              </div>
+            </div>
+          </PopUp>
+        }
         {
           popUp &&
           <PopUp closerCallback={setPopUp}>
@@ -245,7 +143,7 @@ export function WorkerPage() {
 
         <div className="w-full h-fit flex justify-center">
           <h1 className="text-2xl h-fit font-semibold text-geo-800">
-            Welkom op je dashboard {mockUser.fname} {mockUser.lname}.
+            Welkom op je dashboard {user?.first_name} {user?.last_name}.
           </h1>
         </div>
 
@@ -256,10 +154,12 @@ export function WorkerPage() {
             </div>
 
             <div className="h-7/10 w-full flex justify-center items-center">
-              <PieChart
-                series={[{ innerRadius: "45%", outerRadius: "90%", data: mockUser.leave }]}
-                className="h-full w-full" hideLegend={true}
-              />
+              {
+                leave && <PieChart
+                  series={[{ innerRadius: "45%", outerRadius: "90%", data: leave }]}
+                  className="h-full w-full" hideLegend={true}
+                />
+              }
             </div>
 
             <div className='w-full h-1/10 flex justify-center items-center'>
@@ -276,7 +176,7 @@ export function WorkerPage() {
 
             <div className="w-full h-9/10 gap-y-2 flex flex-col justify-center items-center">
               {
-                shiftDiff.map(({ unit, result }) => {
+                nextShift?.map(({ unit, result }) => {
                   if (result > 0) {
                     return <p className="text-3xl"><b>{result}</b> {unit}</p>;
                   }
@@ -298,7 +198,7 @@ export function WorkerPage() {
 
           <div className="w-9/10 h-9/10 flex flex-col gap-y-2 items-center">
             {
-              mockUser.messages.map((message) => {
+              leaves?.map((message) => {
                 return <Notification message={message} />;
               })
             }
