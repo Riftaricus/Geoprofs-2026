@@ -1,6 +1,6 @@
 import { PieChart } from '@mui/x-charts/PieChart';
 import { DashboardLayout } from "../../components/layout/DashboardLayout";
-import { NavLink } from 'react-router';
+import { NavLink, useNavigate } from 'react-router';
 import { NotificationManager } from '../../components/dasboard/NotificationManager';
 import { PopUp } from '../../components/dasboard/Popup';
 import { BarChart3, CalendarDays, FolderKanban, Users } from "lucide-react";
@@ -39,6 +39,7 @@ const managerNavigation = [
 
 export function ManagerPage() {
   const [popUp, setPopUp] = useState(false);
+  const [error, setError] = useState(false);
   const [user, setUser] = useState<FullUser | null>(null);
   const [leave, setLeave] = useState<LeaveGraphType[] | null>(null);
   const [leaves, setLeaves] = useState<leaveNotificationType[] | null>(null);
@@ -66,14 +67,29 @@ export function ManagerPage() {
           { label: 'Dagen over', value: res.leave.total - res.leave.used, color: '#05df72' }
         ]);
       }
-    );
+    ).catch(() => setError(true));
 
-    getLeaveRequests().then((l) => setLeaves(l));
+    getLeaveRequests().then((l) => setLeaves(l)).catch(() => setError(true));
   }
+
+  let navigate = useNavigate();
 
   return (
     <DashboardLayout role="manager">
       <div className="h-full flex flex-col justify-around items-center w-full rounded-xl border border-slate-200 bg-canvas p-6 shadow-sm">
+        {
+          error && <PopUp closerCallback={setError}>
+            <div className='w-9/10 h-8/10 flex justify-center items-center'>
+              <div className='w-full h-full flex flex-col items-center p-2'>
+                <p className='text-lg text-center'>Server error probeer het later opnieuw</p>
+
+                <div className='h-1/10 w-full flex justify-around items-center p-2'>
+                  <button onClick={() => navigate("/login")} className='bg-[#05df72] hover:bg-[#05ba60] hover:text-white p-1 rounded-full w-20'>terug naar login</button>
+                </div>
+              </div>
+            </div>
+          </PopUp>
+        }
         {
           popUp &&
           <PopUp closerCallback={setPopUp}>

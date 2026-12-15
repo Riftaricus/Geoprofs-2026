@@ -10,10 +10,12 @@ import { getLeaveRequests } from "../../api/leaveNotification/get";
 import type { PlanningItem } from "../../pages/planning/planning.types";
 import type { FullUser } from "../../api/user/mapper";
 import type { leaveNotificationType } from "../../api/leaveNotification/model";
-import type { LeaveGraphType, ShiftTimesType} from "./dasboard.types";
+import type { LeaveGraphType, ShiftTimesType } from "./dasboard.types";
+import { useNavigate } from "react-router";
 
 export function WorkerPage() {
   const [popUp, setPopUp] = useState(false);
+  const [error, setError] = useState(false);
   const [user, setUser] = useState<FullUser | null>(null);
   const [leave, setLeave] = useState<LeaveGraphType[] | null>(null);
   const [leaves, setLeaves] = useState<leaveNotificationType[] | null>(null);
@@ -96,19 +98,33 @@ export function WorkerPage() {
           { label: 'Dagen over', value: res.leave.total - res.leave.used, color: '#05df72' }
         ]);
       }
-    );
+    ).catch(() => setError(true));
 
     getPlanning().then((plan) => {
       setNextShift(timeTillNextShift(getSoonestShift(plan) ?? 0));
-    });
+    }).catch(() => setError(true));
 
-    getLeaveRequests().then((l) => setLeaves(l));
+    getLeaveRequests().then((l) => setLeaves(l)).catch(() => setError(true));
   }
 
+  let navigate = useNavigate();
 
   return (
     <DashboardLayout role="worker">
       <div className="h-full flex flex-col justify-around items-center w-full rounded-xl border border-slate-200 bg-canvas p-6 shadow-sm">
+        {
+          error && <PopUp closerCallback={setError}>
+            <div className='w-9/10 h-8/10 flex justify-center items-center'>
+              <div className='w-full h-full flex flex-col items-center p-2'>
+                <p className='text-lg text-center'>Server error probeer het later opnieuw</p>
+
+                <div className='h-1/10 w-full flex justify-around items-center p-2'>
+                  <button onClick={() => navigate("/login")} className='bg-[#05df72] hover:bg-[#05ba60] hover:text-white p-1 rounded-full w-20'>terug naar login</button>
+                </div>
+              </div>
+            </div>
+          </PopUp>
+        }
         {
           popUp &&
           <PopUp closerCallback={setPopUp}>
