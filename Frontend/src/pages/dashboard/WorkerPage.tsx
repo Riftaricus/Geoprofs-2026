@@ -10,22 +10,12 @@ import { getLeaveRequests } from "../../api/leaveNotification/get";
 import type { PlanningItem } from "../../pages/planning/planning.types";
 import type { FullUser } from "../../api/user/mapper";
 import type { leaveNotificationType } from "../../api/leaveNotification/model";
+import type { LeaveGraphType, ShiftTimesType} from "./dasboard.types";
 
 export function WorkerPage() {
-  type LeaveType = {
-    label: string;
-    value: number;
-    color: string;
-  }
-
-  type ShiftTimesType = {
-    unit: string;
-    result: number;
-  }
-
   const [popUp, setPopUp] = useState(false);
   const [user, setUser] = useState<FullUser | null>(null);
-  const [leave, setLeave] = useState<LeaveType[] | null>(null);
+  const [leave, setLeave] = useState<LeaveGraphType[] | null>(null);
   const [leaves, setLeaves] = useState<leaveNotificationType[] | null>(null);
   const [nextShift, setNextShift] = useState<ShiftTimesType[] | null>(null);
 
