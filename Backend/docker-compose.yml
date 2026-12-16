@@ -13,6 +13,11 @@ services:
       - sqlite_data:/app/data
     environment:
       SQLITE_PATH: /app/data/db.sqlite3
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
 volumes:
   sqlite_data:
