@@ -1,10 +1,9 @@
 from datetime import datetime, time, timedelta
 
-from django.utils import timezone
-
 from api_geoprofs.management.commands.seeders.leaves import LEAVES
 from api_geoprofs.models.leave import Leave
 from api_geoprofs.models.planning_item import PlanningItem
+from django.utils import timezone
 
 WORK_DAYS_TO_SEED = 7
 

@@ -1,7 +1,5 @@
-from django.db import transaction
 
 from api_geoprofs.models import Role
-
 
 ROLES = (
     {

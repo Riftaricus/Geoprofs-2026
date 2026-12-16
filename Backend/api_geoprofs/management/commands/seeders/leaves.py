@@ -1,8 +1,7 @@
 from datetime import datetime, time, timedelta
 
-from django.utils import timezone
-
 from api_geoprofs.models.leave import Leave
+from django.utils import timezone
 
 LEAVES = (
     {

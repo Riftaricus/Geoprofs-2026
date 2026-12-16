@@ -12,6 +12,7 @@ from api_geoprofs.management.commands.seeders import (
     seed_roles,
     seed_work_items,
     seed_users,
+    seed_team
 )
 
 
@@ -31,6 +32,7 @@ class Command(BaseCommand):
         leave_items_created = seed_leave_items(users)
         permissions_created = seed_permissions()
         roles_created = seed_roles()
+        teams_created = seed_team(users)
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -40,6 +42,7 @@ class Command(BaseCommand):
                 f"{leaves_created} Leaves, "
                 f"{work_items_created + leave_items_created} Planning Items, "
                 f"{permissions_created} Permissions, "
-                f"{roles_created} Roles created."
+                f"{roles_created} Roles created, "
+                f"{teams_created} Teams created."
             )
         )
