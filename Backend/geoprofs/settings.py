@@ -144,9 +144,15 @@ STATIC_URL = "static/"
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": "mailpit",
+            "port": 1025,
+        }
     },
 }
+
+FRONTEND_RESET_URL = "http://localhost:5173/password/reset"
 
 REST_FRAMEWORK = {
     # Auth

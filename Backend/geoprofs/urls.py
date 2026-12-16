@@ -32,6 +32,8 @@ from api_geoprofs.views import (
     team_members,
     teams,
     user_data,
+    password_reset_confirm,
+    password_reset_request
 )
 from django.urls import path
 
@@ -53,4 +55,6 @@ urlpatterns = [
     path("roles/<uuid:role_id>/", role_detail),
     path("teams/", teams),
     path("teams/<uuid:team_id>/", team_members),
+    path("auth/password-reset/", password_reset_request),
+    path("auth/password-reset/confirm/", password_reset_confirm)
 ]
