@@ -9,6 +9,7 @@ import { ReviewLeavePage } from "./pages/leave/ReviewLeavePage";
 import Login from "./pages/LoginPage";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import { useAuth } from "./auth/AuthContext";
+import { ResetPassword } from "./pages/ResetPassword";
 
 function App() {
   const { user } = useAuth();
@@ -31,9 +32,10 @@ function App() {
           </>
         )}
       </Route>
+      <Route path="/password/reset" element={<ResetPassword />} />
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+    </Routes >
   );
 }
 

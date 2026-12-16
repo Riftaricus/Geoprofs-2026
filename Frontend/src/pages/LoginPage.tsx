@@ -89,9 +89,9 @@ export default function Login() {
           </button>
 
           <button
-            className="text-white underline"
+            className="text-white underline cursor-pointer"
             type="button"
-            onClick={() => navigate("/forgot-password")}
+            onClick={() => navigate("/password/reset")}
           >
             Wachtwoord vergeten?
           </button>
