@@ -1,19 +1,19 @@
-from django.core.management.base import BaseCommand
-from django.db import transaction
-from django.utils import timezone
-
 from api_geoprofs.management.commands.seeders import (
     clear_seeded_planning_items,
     get_seed_users,
     seed_leave_balances,
-    seed_leaves,
     seed_leave_items,
+    seed_leaves,
     seed_permissions,
     seed_roles,
-    seed_work_items,
+    seed_team,
+    seed_user_data,
     seed_users,
-    seed_team
+    seed_work_items,
 )
+from django.core.management.base import BaseCommand
+from django.db import transaction
+from django.utils import timezone
 
 
 class Command(BaseCommand):
@@ -33,6 +33,7 @@ class Command(BaseCommand):
         permissions_created = seed_permissions()
         roles_created = seed_roles()
         teams_created = seed_team(users)
+        user_data_created = seed_user_data(users)
 
         self.stdout.write(
             self.style.SUCCESS(
