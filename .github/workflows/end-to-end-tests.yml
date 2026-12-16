@@ -1,0 +1,87 @@
+name: Frontend Cypress tests
+on: [pull_request]
+
+jobs:
+  cypress-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: Backend/requirements.txt
+
+      - name: Install backend requirements
+        working-directory: Backend
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements.txt
+
+      - name: Generate test secret key
+        working-directory: Backend
+        run: |
+          echo "SECRET_KEY=$(.venv/bin/python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())')" >> "$GITHUB_ENV"
+
+      - name: Migrate and start backend
+        working-directory: Backend
+        run: |
+          .venv/bin/python manage.py migrate
+          .venv/bin/python manage.py seed_planning
+          nohup .venv/bin/python manage.py runserver 127.0.0.1:8000 > backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:8000/; then echo "Backend up"; exit 0; fi
+            sleep 2
+          done
+          echo "Backend failed to start:"
+          cat backend.log
+          exit 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: Frontend
+        run: npm ci
+
+      - name: Start frontend
+        working-directory: Frontend
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 --port 5173 --strictPort > vite.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://127.0.0.1:5173/; then echo "Frontend up"; cat vite.log; exit 0; fi
+            sleep 2
+          done
+          echo "Frontend failed to start:"
+          cat vite.log
+          exit 1
+
+      - name: Cypress run
+        uses: cypress-io/github-action@v6
+        with:
+          working-directory: Frontend
+          install: false
+          browser: chrome
+
+      - name: Upload screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-screenshots
+          path: Frontend/cypress/screenshots
+          if-no-files-found: ignore
+
+      - name: Upload videos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-videos
+          path: Frontend/cypress/videos
+          if-no-files-found: ignore
