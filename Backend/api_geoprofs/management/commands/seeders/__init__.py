@@ -11,6 +11,7 @@ from api_geoprofs.management.commands.seeders.team import seed_team
 from api_geoprofs.management.commands.seeders.users import (
     get_seed_users,
     seed_users,
+    seed_user_data
 )
 
 __all__ = [
@@ -24,4 +25,5 @@ __all__ = [
     "seed_team",
     "seed_users",
     "seed_work_items",
+    "seed_user_data",
 ]
