@@ -1,5 +1,6 @@
 from .audit_logs import audit_logs
 from .auth import dev_login, login, logout, register
+from .leave_review import leave_review_detail, leave_review_list
 from .leaves import leave_balances, leave_summary, leaves
 from .notifications import notifications
 from .planning import planning_items
@@ -13,6 +14,8 @@ __all__ = [
     "dev_login",
     "health",
     "leave_balances",
+    "leave_review_detail",
+    "leave_review_list",
     "leave_summary",
     "leaves",
     "login",

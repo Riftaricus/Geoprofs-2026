@@ -7,6 +7,9 @@ class Leave(models.Model):
     class LeaveType(models.TextChoices):
         SICK = "sick"
         HOLIDAY = "holiday"
+        PERSONAL = "personal"
+        SPECIAL = "special"
+        STUDY = "study"
 
     class LeaveStatus(models.TextChoices):
         PENDING = "pending"

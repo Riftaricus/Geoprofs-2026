@@ -1,21 +1,17 @@
 import { NavLink } from "react-router";
-
-type NotificationType = {
-    reason_sm?: string,
-    subject: string
-}
+import type { leaveNotificationType } from "../../api/leaveNotification/model";
 
 type NotificationProps = {
-    message: NotificationType
+    message: leaveNotificationType
 }
 
 export function NotificationManager({ message }: NotificationProps) {
     return(
         <div className="max-h-[15vh] w-full p-2 grid grid-cols-3 rounded-2xl text-center text-xl place-items-center bg-[#d4d0d078]">
-            <p>{message.subject}</p>
+            <p>{message.leave_type}</p>
 
             {
-                <p>{message.reason_sm || "geen reden"}</p>
+                <p>{message.comment || "geen reden"}</p>
             }
 
             <NavLink className="h-fit w-fit" to={"/beoordeel"}>

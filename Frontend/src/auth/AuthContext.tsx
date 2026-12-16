@@ -39,8 +39,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     try {
-      const profile = await apiFetch<User>("/user");
-      setUser(profile);
+      const profiles = await apiFetch<User[]>("/user");
+      if (!profiles.length) {
+        clearToken();
+        setUser(null);
+        throw new Error("Er is geen gebruikersprofiel aan dit account gekoppeld.");
+      }
+      setUser(profiles[0]);
     } catch (error) {
       if (error instanceof Error && error.message.includes("API-fout: 401")) {
         clearToken();
@@ -52,7 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const response = await fetch("/auth/login/", {
+    const apiUrl = import.meta.env.VITE_API_URL ?? "";
+    const response = await fetch(`${apiUrl}/auth/login/`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -77,8 +83,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveToken((data as LoginResponse).token);
 
     try {
-      const profile = await apiFetch<User>("/user");
-      setUser(profile);
+      const profiles = await apiFetch<User[]>("/user");
+      if (!profiles.length) {
+        throw new Error("Er is geen gebruikersprofiel aan dit account gekoppeld.");
+      }
+      setUser(profiles[0]);
     } catch (error) {
       clearToken();
       setUser(null);

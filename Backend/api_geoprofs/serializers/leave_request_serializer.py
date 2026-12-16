@@ -9,13 +9,6 @@ from api_geoprofs.services.leave_days import count_workdays
 from api_geoprofs.services.leave_limits import get_latest_leave_date
 from api_geoprofs.services.leave_request import create_leave_request
 
-LEAVE_TYPES = (
-    "Vakantie",
-    "Persoonlijk verlof",
-    "Bijzonder verlof",
-    "Studieverlof",
-)
-
 MAX_COMMENT_LENGTH = 100
 
 
@@ -92,7 +85,8 @@ class LeaveRequestSerializer(serializers.ModelSerializer):
 
         latest_date = get_latest_leave_date()
 
-        if end_date > latest_date:
+        #start_date en end_date zijn datetimes, latest_date is een datum
+        if end_date.date() > latest_date:
             raise serializers.ValidationError(
                 {
                     "end_date": (
