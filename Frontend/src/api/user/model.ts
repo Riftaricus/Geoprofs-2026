@@ -19,7 +19,7 @@ export interface UserData {
   first_name: string;
   last_name: string;
   adress?: string; //oude veldnaam behouden voor bestaande code
-  address: string;
+  address?: string;
   phone_number: string;
   leave: LeaveType[];
   messages: MessageType[];
