@@ -1,16 +1,21 @@
+from io import StringIO
 from types import SimpleNamespace
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
+from django.core.management import call_command
 from django.test import Client, RequestFactory, TestCase
 from rest_framework.test import APIClient
 
 from api_geoprofs.functions import log, notify
 from api_geoprofs.models import (
     AuditLog,
+    Leave,
+    LeaveBalance,
     Notification,
     Permission,
+    PlanningItem,
     Role,
     Team,
     TeamMember,
@@ -132,6 +137,47 @@ class PermissionsTestCase(TestCase):
         view = SimpleNamespace(required_role_permission="roles.read")
 
         self.assertFalse(HasRolePermission().has_permission(request, view))
+
+
+class SeedCommandTestCase(TestCase):
+    def test_seed_command_is_repeatable(self):
+        output = StringIO()
+        call_command("seed", stdout=output)
+        self.assertIn(
+            "4 Users, 4 Leave Balances, 12 Leaves",
+            output.getvalue(),
+        )
+        seeded_counts = (
+            get_user_model().objects.count(),
+            LeaveBalance.objects.count(),
+            Leave.objects.filter(reason__startswith="[SEED]").count(),
+            PlanningItem.objects.filter(title__startswith="[SEED]").count(),
+            Permission.objects.count(),
+        )
+
+        call_command("seed", stdout=StringIO())
+
+        self.assertEqual(seeded_counts[0], 4)
+        self.assertEqual(seeded_counts[1], 4)
+        self.assertEqual(seeded_counts[2], 12)
+        self.assertGreater(seeded_counts[3], 0)
+        self.assertEqual(
+            PlanningItem.objects.filter(
+                item_type=PlanningItem.ItemType.LEAVE
+            ).count(),
+            16,
+        )
+        self.assertEqual(seeded_counts[4], 5)
+        self.assertEqual(
+            (
+                get_user_model().objects.count(),
+                LeaveBalance.objects.count(),
+                Leave.objects.filter(reason__startswith="[SEED]").count(),
+                PlanningItem.objects.filter(title__startswith="[SEED]").count(),
+                Permission.objects.count(),
+            ),
+            seeded_counts,
+        )
 
 
 class TeamRoutesTestCase(TestCase):
