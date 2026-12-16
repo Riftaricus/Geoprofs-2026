@@ -10,98 +10,98 @@
       {
         "name": "user",
         "schemaName": "public",
-        "x": 1104,
-        "y": 16
+        "x": 768,
+        "y": 792
       },
       {
         "name": "user_data",
         "schemaName": "public",
-        "x": 512,
-        "y": 16
+        "x": 312,
+        "y": 984
       },
       {
         "name": "team",
         "schemaName": "public",
-        "x": 1624,
-        "y": 56
+        "x": 1200,
+        "y": 1080
       },
       {
         "name": "team_member",
         "schemaName": "public",
-        "x": 2160,
-        "y": 56
+        "x": 1624,
+        "y": 1168
       },
       {
         "name": "role",
         "schemaName": "public",
-        "x": 16,
-        "y": 152
+        "x": 312,
+        "y": 736
       },
       {
         "name": "role_permission",
         "schemaName": "public",
-        "x": 512,
-        "y": 504
+        "x": 768,
+        "y": 616
       },
       {
         "name": "permission",
         "schemaName": "public",
-        "x": 16,
-        "y": 392
+        "x": 312,
+        "y": 520
       },
       {
         "name": "audit_log",
         "schemaName": "public",
-        "x": 1624,
-        "y": 224
+        "x": 1200,
+        "y": 864
       },
       {
         "name": "leave",
         "schemaName": "public",
-        "x": 1624,
-        "y": 672
+        "x": 1200,
+        "y": 56
       },
       {
         "name": "leave_type",
         "schemaName": "public",
-        "x": 16,
-        "y": 600
+        "x": 768,
+        "y": 16
       },
       {
         "name": "notification",
         "schemaName": "public",
-        "x": 1624,
-        "y": 432
+        "x": 1200,
+        "y": 400
       },
       {
         "name": "planning_item",
         "schemaName": "public",
-        "x": 2160,
-        "y": 200
+        "x": 1624,
+        "y": 656
       },
       {
         "name": "planning_item_type",
         "schemaName": "public",
-        "x": 16,
-        "y": 808
+        "x": 1200,
+        "y": 648
       },
       {
         "name": "planning_item_user",
         "schemaName": "public",
-        "x": 2656,
-        "y": 16
+        "x": 2032,
+        "y": 592
       },
       {
         "name": "planning_item_team",
         "schemaName": "public",
-        "x": 2656,
-        "y": 152
+        "x": 2032,
+        "y": 1072
       },
       {
         "name": "leave_balance",
         "schemaName": "public",
         "x": 16,
-        "y": 16
+        "y": 968
       }
     ],
     "tableGroupCollapseStates": [],

@@ -50,9 +50,10 @@ Table team_member {
 
 Table role {
 	id uuid [pk]
-	name varchar(45) [not null]
+	role_name varchar(45) [not null]
 	description varchar(128)
 	created_at datetime
+	updated_at datetime
 }
 
 Table role_permission {
@@ -67,7 +68,7 @@ Table role_permission {
 
 Table permission {
 	id uuid [pk]
-	name varchar(45) [unique, not null]
+	action varchar(45) [unique, not null]
 	description varchar(128)
 	created_at datetime
 }
@@ -76,7 +77,7 @@ Table audit_log {
 	id uuid [pk]
 	user_id uuid [ref: > user.id, not null]
 	comment varchar(255) [not null]
-	created_at datetime [not null]
+	timestamp datetime [not null]
 }
 
 Table leave {
@@ -94,7 +95,7 @@ Table leave_type {
 	id uuid [pk]
 	name varchar(45) [not null]
 	description varchar(128)
-	created_at datetime [not null]
+	timestamp datetime [not null]
 }
 
 Table notification {
@@ -102,7 +103,7 @@ Table notification {
 	user_id uuid [ref: > user.id, not null]
 	title varchar(128) [not null]
 	description varchar(255) [not null]
-	created_at datetime [not null]
+	timestamp datetime [not null]
 }
 
 Table planning_item {
@@ -120,7 +121,7 @@ Table planning_item_type {
 	id uuid [pk]
 	name varchar(45) [not null]
 	description varchar(128)
-	created_at datetime [not null]
+	timestamp datetime [not null]
 }
 
 Table planning_item_user {
